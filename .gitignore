@@ -1,5 +1,0 @@
-node_modules/
-.env
-*.pkl
-data/
-__pycache__/

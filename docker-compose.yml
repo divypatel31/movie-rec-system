@@ -1,0 +1,27 @@
+services:
+  ml-microservice:
+    build: ./ml-microservice
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/../data
+
+  backend-main:
+    build: ./backend-main
+    ports:
+      - "5000:5000"
+    environment:
+      - ML_SERVICE_URL=http://ml-microservice:8000
+    depends_on:
+      - ml-microservice
+    volumes:
+      - ./data:/app/../data
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_BASE_URL=http://localhost:5000
+    depends_on:
+      - backend-main

@@ -1,0 +1,21 @@
+movieId,title,genres
+1,Inception,Sci-Fi|Thriller|Action
+2,The Matrix,Sci-Fi|Action
+3,Interstellar,Sci-Fi|Drama|Adventure
+4,The Dark Knight,Action|Crime|Drama
+5,Pulp Fiction,Crime|Drama
+6,Forrest Gump,Drama|Romance
+7,The Notebook,Romance|Drama
+8,La La Land,Romance|Musical|Drama
+9,Toy Story,Animation|Family|Comedy
+10,Finding Nemo,Animation|Family|Adventure
+11,Shrek,Animation|Comedy|Family
+12,The Conjuring,Horror|Thriller
+13,Get Out,Horror|Thriller|Mystery
+14,A Quiet Place,Horror|Sci-Fi|Thriller
+15,The Hangover,Comedy
+16,Superbad,Comedy
+17,Avengers: Endgame,Action|Sci-Fi|Adventure
+18,Guardians of the Galaxy,Action|Comedy|Sci-Fi|Adventure
+19,The Grand Budapest Hotel,Comedy|Drama
+20,Whiplash,Drama|Music

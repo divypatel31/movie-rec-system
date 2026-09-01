@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-marquee-bg text-marquee-text font-body antialiased;
+  }
+}
+
+/* Signature element: a torn-ticket / sprocket-hole divider used once per
+   result row, between the movie identity and its score+reason. Small
+   repeated circles on a hairline rule — a nod to a film ticket stub,
+   used sparingly so it stays the memorable detail rather than wallpaper. */
+.sprocket-divider {
+  position: relative;
+  border-top: 1px dashed #2b2f3d;
+}
+
+.sprocket-divider::before,
+.sprocket-divider::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: #12141c;
+  border: 1px solid #2b2f3d;
+}
+
+.sprocket-divider::before {
+  left: -5px;
+}
+
+.sprocket-divider::after {
+  right: -5px;
+}

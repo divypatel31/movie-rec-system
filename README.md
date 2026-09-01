@@ -1,79 +1,140 @@
-```markdown
-# Movie Recommendation System
+# Reel — Explainable Movie Recommendations
 
-A full-stack movie recommendation system with two recommendation paths:
-- `backend-main`: user-based collaborative filtering using Node.js + Python
-- `ml-microservice`: content-based recommendations via FastAPI + TF-IDF
-- `frontend`: React + Vite + Tailwind CSS
+A movie recommendation system with a hook most demo recommenders skip:
+**every recommendation says why it was picked.** Not just a ranked list — a
+sentence you can actually evaluate ("because you rated *Inception* 5/5, and
+it shares Sci-Fi/Thriller with *Get Out*").
 
-## Project Structure
+## Why this is different
+
+Most starter recommenders stop at "here's a score." This one merges two
+independent signals and explains the blend:
+
+- **Collaborative filtering** (`backend-main`) — item-based, "viewers with
+  similar taste to you also liked this."
+- **Content-based filtering** (`ml-microservice`) — TF-IDF over genres and
+  tags, "this is similar in style/theme to a movie you already like."
+- **Hybrid engine** (`backend-main`) — blends both scores with a tunable
+  weight and generates a plain-language reason for every result, citing the
+  specific rating or shared genres/tags that drove it.
+
+It also ships with a small **built-in sample catalog** (20 movies, 8 users)
+so it runs immediately — no need to hunt down and place MovieLens CSVs
+before you can see it work. Swap in the full MovieLens dataset later by
+replacing the files in `data/`.
+
+## Project structure
 
 ```text
 movie-rec-system/
-├── frontend/               # React UI
-├── backend-main/           # Express backend + collaborative filtering
-└── ml-microservice/        # FastAPI microservice + content-based ML
+├── data/                    # Shared CSVs: movies, tags, ratings (sample data included)
+├── frontend/                # React + Vite + Tailwind UI
+├── backend-main/            # Express API — collaborative filtering + hybrid engine
+├── ml-microservice/         # FastAPI — content-based TF-IDF model
+└── docker-compose.yml       # One-command local run of all three services
 ```
 
-## Features
-
-- User-based collaborative filtering recommendations
-- Content-based movie recommendations using metadata and tags
-- Independent backend and ML microservice
-- React frontend for consuming both services
+Each service is independently runnable and only talks to the others over
+HTTP — `backend-main` calls `ml-microservice` for content-based scores, and
+the frontend only ever talks to `backend-main`.
 
 ## Prerequisites
 
 - Node.js 18+
 - Python 3.9+
-- MovieLens dataset files:
-  - `movies.csv`
-  - `ratings.csv`
-  - `tags.csv`
+- Docker + Docker Compose (optional, for the one-command run)
 
-Place dataset files in `ml-microservice/data/`.
+## Run locally
 
-## Run Locally
+### Option A — Docker Compose (all three services)
 
-### Frontend
 ```bash
-cd frontend
-npm install
-npm run dev
+docker compose up --build
 ```
 
-### Main Backend
-```bash
-cd backend-main
-npm install
-npm start
-```
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:5000
+- ML microservice: http://localhost:8000
 
-### ML Microservice
+### Option B — run each service manually
+
+**ML microservice**
+
 ```bash
 cd ml-microservice
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
 
-## API Endpoints
+**Backend**
 
-### Main Backend (`http://localhost:5000`)
-- `GET /api/recommend/user-based?user_id=123`
-- Returns user-based movie recommendations
+```bash
+cd backend-main
+cp .env.example .env
+npm install
+npm run dev
+```
 
-### ML Microservice (`http://localhost:8000`)
-- `GET /recommend?title=Inception`
-- Returns content-based movie recommendations
+**Frontend**
 
-## Notes
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
 
-- Make sure the frontend is configured to call the correct backend ports.
-- Use `uvicorn main:app --reload --port 8000` when developing the microservice.
-- Verify that dataset files exist in data before running the service.
+Then open http://localhost:5173.
 
-## Goals
+## Using your own dataset
 
-- Demonstrate two recommendation pipelines
-- Keep services decoupled for independent development
-- Provide a simple full-stack movie recommendation demo
+The included `data/movies.csv`, `data/tags.csv`, and `data/ratings.csv` are a
+small hand-built sample so the app works out of the box. To use the full
+[MovieLens](https://grouplens.org/datasets/movielens/) dataset instead,
+replace those three files with matching `movies.csv` / `tags.csv` /
+`ratings.csv` (same column names) and restart the services.
+
+## API reference
+
+### Backend (`http://localhost:5000`)
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/recommend/user-based?user_id=1&top_n=10` | Collaborative filtering only |
+| `GET /api/recommend/content-based?title=Inception&top_n=10` | Content-based only (proxies the ML microservice) |
+| `GET /api/recommend/hybrid?user_id=1&title=Inception&top_n=10&weight=0.5` | Hybrid, blended by `weight` (0 = pure content, 1 = pure collaborative). `title` is optional — defaults to the user's highest-rated movie. |
+
+### ML microservice (`http://localhost:8000`)
+
+| Endpoint | Description |
+|---|---|
+| `GET /recommend?title=Inception&top_n=10` | Content-based similarity by title |
+| `GET /similar-by-id?movie_id=1&top_n=10` | Same, by movieId (used internally by the backend) |
+| `GET /movies` | Full catalog, for search/autocomplete |
+
+Every result from every endpoint includes an `explanation` field.
+
+## Design notes
+
+- **Item-based, not user-based, collaborative filtering.** With a small
+  sample dataset, item-item similarity is far more stable than user-user
+  similarity, and it lets the API name exactly which of a user's own ratings
+  drove each suggestion.
+- **Genres are weighted above tags** in the TF-IDF "soup" for content
+  similarity, so broad genre match still counts but specific shared themes
+  push a score higher — this is what makes explanations feel specific rather
+  than generic.
+- **Services stay decoupled.** `ml-microservice` never sees user data; it
+  only ever answers "what is this movie like." `backend-main` owns all
+  personalization and is the only service the frontend talks to.
+
+## Roadmap ideas
+
+- Persist ratings in a real database instead of CSV (Postgres + Prisma/SQLAlchemy)
+- User accounts and a "rate a movie" flow that feeds back into collaborative filtering
+- Cache TF-IDF matrix rebuilds and add incremental updates as new movies are added
+- A/B test different hybrid weights per user
+
+## License
+
+MIT
