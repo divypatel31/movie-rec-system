@@ -16,4 +16,9 @@ async function getSimilarById(movieId, topN = 10) {
   return data.results;
 }
 
-module.exports = { getContentBased, getSimilarById };
+async function getAllMovies() {
+  const { data } = await axios.get(`${ML_SERVICE_URL}/movies`);
+  return data;
+}
+
+module.exports = { getContentBased, getSimilarById, getAllMovies };

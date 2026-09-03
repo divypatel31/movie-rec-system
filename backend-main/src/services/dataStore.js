@@ -33,3 +33,43 @@ function getData() {
 }
 
 module.exports = { getData };
+
+/**
+ * Writes the current in-memory ratings back to ratings.csv in full. Simple
+ * rewrite-the-whole-file approach — the sample dataset is small, and this
+ * avoids the edge cases of append-only writes (duplicate rows, partial
+ * writes) for a demo-scale project.
+ */
+function saveRatings(ratings) {
+  const header = "userId,movieId,rating";
+  const rows = ratings.map((r) => `${r.userId},${r.movieId},${r.rating}`);
+  const content = [header, ...rows].join("\n") + "\n";
+  fs.writeFileSync(path.join(DATA_DIR, "ratings.csv"), content, "utf-8");
+}
+
+/**
+ * Adds a new rating, or overwrites the existing one if this user already
+ * rated this movie — rating something twice should update your opinion,
+ * not create a duplicate that double-counts in collaborative filtering.
+ */
+function upsertRating(userId, movieId, rating) {
+  const data = getData();
+  const existingIndex = data.ratings.findIndex(
+    (r) => r.userId === userId && r.movieId === movieId
+  );
+  if (existingIndex >= 0) {
+    data.ratings[existingIndex].rating = rating;
+  } else {
+    data.ratings.push({ userId, movieId, rating });
+  }
+  saveRatings(data.ratings);
+  return data.ratings;
+}
+
+function getUserRatings(userId) {
+  const data = getData();
+  return data.ratings.filter((r) => r.userId === userId);
+}
+
+module.exports.upsertRating = upsertRating;
+module.exports.getUserRatings = getUserRatings;
