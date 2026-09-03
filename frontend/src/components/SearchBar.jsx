@@ -1,3 +1,5 @@
+import MovieAutocomplete from "./MovieAutocomplete.jsx";
+
 export default function SearchBar({
   mode,
   title,
@@ -18,12 +20,10 @@ export default function SearchBar({
       className="flex flex-col gap-3 sm:flex-row"
     >
       {needsTitle && (
-        <input
-          type="text"
+        <MovieAutocomplete
           value={title}
-          onChange={(e) => onTitleChange(e.target.value)}
+          onChange={onTitleChange}
           placeholder="A movie you like, e.g. Inception"
-          className="flex-1 rounded-sm border border-marquee-line bg-marquee-surface px-4 py-3 text-sm placeholder:text-marquee-muted focus:border-marquee-amber focus:outline-none"
         />
       )}
       {needsUser && (

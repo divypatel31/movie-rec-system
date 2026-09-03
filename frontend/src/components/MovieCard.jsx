@@ -1,4 +1,14 @@
-export default function MovieCard({ rank, title, genres, score, explanation }) {
+import RatingStars from "./RatingStars.jsx";
+
+export default function MovieCard({
+  rank,
+  title,
+  genres,
+  score,
+  explanation,
+  userRating = 0,
+  onRate,
+}) {
   const percent = Math.round(score * 100);
 
   return (
@@ -38,6 +48,15 @@ export default function MovieCard({ rank, title, genres, score, explanation }) {
       <p className="mt-3 text-sm leading-relaxed text-marquee-muted">
         {explanation}
       </p>
+
+      {onRate && (
+        <div className="mt-4 flex items-center justify-between border-t border-marquee-line pt-3">
+          <span className="text-[11px] uppercase tracking-marquee text-marquee-muted">
+            {userRating ? "Your rating" : "Rate this"}
+          </span>
+          <RatingStars value={userRating} onRate={onRate} size="text-lg" />
+        </div>
+      )}
     </article>
   );
 }

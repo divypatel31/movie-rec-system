@@ -12,6 +12,10 @@ async function request(path, params = {}) {
   return data;
 }
 
+export function getMovies() {
+  return request("/api/movies", {});
+}
+
 export function getUserBased(userId, topN = 10) {
   return request("/api/recommend/user-based", { user_id: userId, top_n: topN });
 }
@@ -27,4 +31,31 @@ export function getHybrid(userId, title, topN = 10, weight = 0.5) {
     top_n: topN,
     weight,
   });
+}
+
+export function getTrending(topN = 12) {
+  return request("/api/trending", { top_n: topN });
+}
+
+export function getTop10() {
+  return request("/api/trending/top10", {});
+}
+
+async function requestJson(path, method, body) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Something went wrong");
+  return data;
+}
+
+export function submitRating(userId, movieId, rating) {
+  return requestJson("/api/ratings", "POST", { userId, movieId, rating });
+}
+
+export function getUserRatings(userId) {
+  return request("/api/ratings", { user_id: userId });
 }
